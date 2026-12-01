@@ -19,6 +19,21 @@ export const metadata: Metadata = {
   },
 };
 
+const USAGE_SNIPPET = `
+// Anonymous usage count for the dashboard at usage-tracker.ashish-05d.workers.dev
+(function () {
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+  try {
+    var id = localStorage.getItem('ut_id');
+    if (!id) localStorage.setItem('ut_id', (id = crypto.randomUUID()));
+    navigator.sendBeacon(
+      'https://usage-tracker.ashish-05d.workers.dev/event',
+      JSON.stringify({ app: 'basketball-tracker', platform: 'web', device_id: id })
+    );
+  } catch (e) {}
+})();
+`;
+
 export const revalidate = 60;
 
 export default async function RootLayout({
@@ -59,6 +74,7 @@ export default async function RootLayout({
         <div className="pt-14 pb-20 md:pb-6">
           <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
         </div>
+        <script dangerouslySetInnerHTML={{ __html: USAGE_SNIPPET }} />
       </body>
     </html>
   );
